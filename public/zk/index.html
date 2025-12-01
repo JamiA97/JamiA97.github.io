@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html>
+
+<head><script src="/livereload.js?mindelay=10&amp;v=2&amp;port=1313&amp;path=livereload" data-no-instant defer></script>
+        <title> zk – Ultra-minimal CLI Zettelkasten • JamiA97 </title>
+        <meta name="description" content="A single-file, zero-dependency CLI to create, link, search, and traverse Markdown/text notes with timestamp-based IDs.
+        ">
+        <meta charset="utf-8">
+        <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <link rel="apple-touch-icon" sizes="180x180"  href="http://localhost:1313/favicon.ico"> 
+        <link rel="icon" type="image/png" sizes="32x32" href="http://localhost:1313/favicon.ico"> 
+        <link rel="icon" type="image/png" sizes="16x16"  href="http://localhost:1313/favicon.ico"> 
+
+        
+        <meta property="og:url" content="http://localhost:1313/" />
+        <meta property="og:title" content="zk – Ultra-minimal CLI Zettelkasten" />
+        <meta property="og:description" content="A single-file, zero-dependency CLI to create, link, search, and traverse Markdown/text notes with timestamp-based IDs.
+        " />
+        <meta property="og:image" content="http://localhost:1313//card.jpg" />
+
+
+        
+        <meta name="twitter:card" content="summary">
+        <meta name="twitter:creator" content="@">
+        <meta name="twitter:title" content="zk – Ultra-minimal CLI Zettelkasten">
+        <meta name="twitter:description" content="A single-file, zero-dependency CLI to create, link, search, and traverse Markdown/text notes with timestamp-based IDs.
+        " />
+        <meta name="twitter:image" content="http://localhost:1313//card.jpg" />
+
+        <link rel="alternate" type="application/rss+xml" 
+          title="RSS Feed for JamiA97." 
+          href="http://localhost:1313/index.xml" />
+        <link rel="stylesheet" type="text/css" href="http://localhost:1313/css/styles.css" />
+
+        <head>
+    
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>zk – Ultra-minimal CLI Zettelkasten</title>
+    <link rel="icon" href="http://localhost:1313/favicon.ico" />
+    <meta property="og:image" content="/preview.png" /> 
+
+    
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.12.0/dist/katex.min.css" integrity="sha384-AfDtD9Svn8gK+5/Zqs9PPDlxy8pl3Whq/XZl5xk+8BdSHffKnb2EA9u3cfQJB6J8" crossorigin="anonymous">
+
+    
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.12.0/dist/katex.min.js" integrity="sha384-vGFC33v6KA4K5UjXtSdcEt2zQCl81RR0WLHfpRMBwryNVwwn8XHfwYLRJ8W/a8fN" crossorigin="anonymous"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.12.0/dist/contrib/auto-render.min.js" integrity="sha384-RbZ4AukGKhPSeAxYYs+n9fz5eRNuc8hYzn+m8tEh8bqRzFf4WuGeobZBYzqDa6RX" crossorigin="anonymous"></script>
+
+    
+    <script>
+      document.addEventListener("DOMContentLoaded", function() {
+        renderMathInElement(document.body, {
+          delimiters: [
+            {left: "$$", right: "$$", display: true},  
+            {left: "\\(", right: "\\)", display: false} 
+          ]
+        });
+      });
+    </script>
+</head>
+
+
+        
+        
+</head>
+
+<body>    
+        <header>
+	<h1> zk – Ultra-minimal CLI Zettelkasten </h1>
+	<nav>
+        
+        
+            
+		        <a href='http://localhost:1313/' class='active'>/home</a>
+            
+		        <a href='http://localhost:1313/edna/' class=''>/edna</a>
+            
+		        <a href='http://localhost:1313/zk/' class='active'>/zk</a>
+            
+		        <a href='http://localhost:1313/blog/' class=''>/blog</a>
+            
+		        <a href='http://localhost:1313/notebook/' class=''>/notebook</a>
+            
+		        <a href='http://localhost:1313/about/' class=''>/about</a>
+            
+        
+	</nav>
+</header>
+
+<main>
+        <article>
+
+      <p>zk is a single-file, zero-dependency CLI that keeps a plain-text Zettelkasten fast and portable on Linux and Windows. Notes live in a flat folder, carry timestamp IDs plus kebab-case slugs, and stay linkable through Markdown or wiki-style links. Backlinks, graphs, and tag/alias helpers are baked in—no database or background daemon required.</p>
+<p><strong>At a glance</strong></p>
+<ul>
+<li>Single file, zero dependencies; runs on Linux and Windows.</li>
+<li>Flat folder of <code>.md</code>/<code>.txt</code> notes; no DB or hidden state (only <code>.bak</code> backups on edits).</li>
+<li>Timestamp IDs (<code>YYYY_MMDD_HHMM</code>) + kebab-case slugs; metadata stored in plain headers.</li>
+<li>Fast backlinks/graph via precompiled regex and in-process caching.</li>
+<li>Optional Vim integration for smart link following and insertion.</li>
+<li>Templates, tags, aliases, and Markdown/wiki link styles.</li>
+</ul>
+<h2 id="contents">Contents</h2>
+<nav class="toc">
+  <nav id="TableOfContents">
+  <ul>
+    <li><a href="#contents">Contents</a></li>
+    <li><a href="#quick-start">Quick start</a>
+      <ul>
+        <li><a href="#environment">Environment</a></li>
+      </ul>
+    </li>
+    <li><a href="#data-model">Data model</a></li>
+    <li><a href="#core-commands">Core commands</a></li>
+    <li><a href="#vim-integration">Vim integration</a></li>
+    <li><a href="#templates">Templates</a></li>
+    <li><a href="#examples">Examples</a></li>
+    <li><a href="#performance-and-testing">Performance and testing</a></li>
+    <li><a href="#learn-more">Learn more</a></li>
+  </ul>
+</nav>
+</nav>
+
+<h2 id="quick-start">Quick start</h2>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl"><span class="c1"># Install: put ./zk in your PATH and make it executable</span>
+</span></span><span class="line"><span class="cl">chmod +x zk
+</span></span><span class="line"><span class="cl"><span class="nb">export</span> <span class="nv">ZK_DIR</span><span class="o">=</span>~/Zettel            <span class="c1"># required</span>
+</span></span><span class="line"><span class="cl"><span class="nb">export</span> <span class="nv">EDITOR</span><span class="o">=</span>vim                 <span class="c1"># optional (defaults: vim on Linux, notepad on Windows)</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">zk new <span class="s2">&#34;First note&#34;</span>
+</span></span><span class="line"><span class="cl">zk jot <span class="s2">&#34;Idea: inverse outline of Chapter 2 [[2025_0910_2124]]&#34;</span>
+</span></span><span class="line"><span class="cl">zk find outline
+</span></span><span class="line"><span class="cl">zk link outline                   <span class="c1"># -&gt; [Outline](./2025_0910_2124_outline.md)</span>
+</span></span><span class="line"><span class="cl">zk backlinks 2025_0910_2124
+</span></span></code></pre></div><h3 id="environment">Environment</h3>
+<ul>
+<li><code>ZK_DIR</code> (required) — absolute path to the notes folder.</li>
+<li><code>EDITOR</code> (optional) — editor command; defaults to vim/notepad.</li>
+<li><code>ZK_EXT</code> (optional) — <code>.md</code> (default) or <code>.txt</code>.</li>
+<li><code>ZK_TIMEZONE</code> (optional) — <code>UTC</code> (default) or <code>LOCAL</code> for ID/timestamps.</li>
+<li><code>ZK_TEMPLATE_DIR</code> (optional) — folder with <code>*.md</code> templates for <code>zk new -t NAME</code>.</li>
+</ul>
+<h2 id="data-model">Data model</h2>
+<ul>
+<li><strong>ID:</strong> <code>YYYY_MMDD_HHMM</code> (UTC or local).</li>
+<li><strong>Filename:</strong> <code>ID_slug.md</code> (slug is kebab-case of title).</li>
+<li><strong>Header block</strong> (plain text, first lines):
+<pre tabindex="0"><code>id: &lt;ID&gt;
+title: &lt;string&gt;
+created: &lt;ISO8601&gt;
+updated: &lt;ISO8601&gt;
+aliases: &lt;;-separated list, optional&gt;
+tags: &lt;;-separated list, optional&gt;
+</code></pre></li>
+<li><strong>Body:</strong> Markdown or plain text. Links: <code>[[ID]]</code> or <code>[[ID Title]]</code>.</li>
+<li><strong>Tags/Aliases:</strong> semicolon-separated; case-insensitive.</li>
+</ul>
+<h2 id="core-commands">Core commands</h2>
+<ul>
+<li><code>zk id</code> — print a fresh ID.</li>
+<li><code>zk new [TITLE…] [-t TEMPLATE] [--no-open]</code> — create a note, print ID, optionally open.</li>
+<li><code>zk jot &quot;TEXT…&quot;</code> — quick-capture a one-liner note.</li>
+<li><code>zk open ID|alias|slug-fragment</code> — fuzzy-resolve and open.</li>
+<li><code>zk path QUERY</code> — print <code>./ID_slug.md</code> (for editors/scripts).</li>
+<li><code>zk link [--style md|wiki] QUERY</code> — format <code>[Title](./ID_slug.md)</code> or <code>[[ID Title]]</code>.</li>
+<li><code>zk ls [--sort created|updated|title] [--rev] [--limit N] [--grep PATTERN]</code> — list notes.</li>
+<li><code>zk find QUERY</code> — search headers (id, title, aliases, tags).</li>
+<li><code>zk grep REGEX [--body]</code> — regex search headers; <code>--body</code> scans full text.</li>
+<li><code>zk tag ID &quot;t1; t2; …&quot;</code> — append tag(s).</li>
+<li><code>zk taglist</code> — list tags with counts.</li>
+<li><code>zk rename-tag OLD NEW</code> — batch-rename a tag.</li>
+<li><code>zk links ID</code> — list outgoing links.</li>
+<li><code>zk backlinks ID</code> — list notes linking to the ID.</li>
+<li><code>zk follow ID [N] [--open]</code> — follow the Nth outgoing link (optionally open).</li>
+<li><code>zk rename ID &quot;New Title&quot;</code> — update title, slug, and inbound links.</li>
+<li><code>zk alias ID &quot;Alt Name&quot;</code> — append an alias.</li>
+<li><code>zk audit [--orphans] [--dead] [--dups]</code> — detect orphans, dead links, or duplicates.</li>
+<li><code>zk graph --center ID [--depth N]</code> — ASCII graph of connections.</li>
+<li><code>zk doctor</code> — validate environment and print stats.</li>
+</ul>
+<h2 id="vim-integration">Vim integration</h2>
+<p>Smart link handling without plugins:</p>
+<ul>
+<li><code>gx</code> on <code>[Title](./ID_slug.md)</code> or <code>[[ID Title]]</code> opens in a new Vim tab; URLs/images open via <code>xdg-open</code>/<code>gio</code>.</li>
+<li><code>&lt;leader&gt;[[</code> inserts a Markdown link after prompting for a title/ID; Visual mode wraps selection.</li>
+<li><code>&lt;leader&gt;zl</code> uses <code>fzf</code> if installed for picking targets.</li>
+<li>Minimal setup (<code>~/.vim/autoload/zklink.vim</code> + Markdown <code>ftplugin</code>):</li>
+</ul>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-vim" data-lang="vim"><span class="line"><span class="cl"><span class="k">let</span> <span class="nx">g</span>:<span class="nx">zk_dir</span> <span class="p">=</span> <span class="nx">expand</span><span class="p">(</span><span class="s1">&#39;~/Zettel&#39;</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl"><span class="k">let</span> <span class="nx">g</span>:<span class="nx">zk_link_style</span> <span class="p">=</span> <span class="s1">&#39;md&#39;</span>   <span class="c">&#34; or &#39;wiki&#39;</span>
+</span></span></code></pre></div><h2 id="templates">Templates</h2>
+<ul>
+<li>Place files in <code>$ZK_TEMPLATE_DIR/*.md</code> and refer by name: <code>zk new -t research</code>.</li>
+<li>Placeholders: <code>{ID}</code>, <code>{TITLE}</code>, <code>{CREATED}</code>, <code>{UPDATED}</code>.</li>
+</ul>
+<h2 id="examples">Examples</h2>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl"><span class="nb">export</span> <span class="nv">ZK_DIR</span><span class="o">=</span>~/Zettel_Jamie
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1"># Create and tag a note</span>
+</span></span><span class="line"><span class="cl">zk new <span class="s2">&#34;Rapid note-taking process&#34;</span>
+</span></span><span class="line"><span class="cl">zk tag 2025_1009_1952 <span class="s2">&#34;workflow; zettelkasten&#34;</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1"># Generate Markdown or wiki links</span>
+</span></span><span class="line"><span class="cl">zk link rapid
+</span></span><span class="line"><span class="cl">zk link --style wiki rapid
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1"># Traverse and clean-up</span>
+</span></span><span class="line"><span class="cl">zk backlinks 2025_1009_1952
+</span></span><span class="line"><span class="cl">zk audit --dead
+</span></span><span class="line"><span class="cl">zk graph --center 2025_1009_1952 --depth <span class="m">2</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1"># Quick Vim flow</span>
+</span></span><span class="line"><span class="cl"><span class="c1"># - gx follows Markdown/wiki links in a new tab</span>
+</span></span><span class="line"><span class="cl"><span class="c1"># - &lt;leader&gt;[[ inserts a link; &lt;leader&gt;zl uses fzf if available</span>
+</span></span></code></pre></div><h2 id="performance-and-testing">Performance and testing</h2>
+<ul>
+<li>Flat folder of <code>.md</code>/<code>.txt</code>; no DB.</li>
+<li>Lazy scans plus in-process caching for directory listing and headers.</li>
+<li>Backlinks/link extraction use precompiled regex fast paths.</li>
+<li>All writes are atomic (temp + replace); <code>.bak</code> is created on edits/renames.</li>
+<li>Run the smoke/perf suite with <code>python tests/run_tests.py</code> (creates a temp repo, exercises creation/open/search/links/backlinks/rename/audit/graph, and generates 10k stub notes to time <code>ls/find/backlinks</code>).</li>
+</ul>
+<h2 id="learn-more">Learn more</h2>
+<ul>
+<li>Source: <a href="https://github.com/JamiA97/min_zettel">zk on GitHub</a></li>
+<li>Vim helper scripts live in <code>~/.vim/autoload/zklink.vim</code> + Markdown <code>ftplugin</code>.</li>
+</ul>
+<p><a href="#contents">Back to top</a></p>
+
+      <br>
+          
+       
+
+        </article>      
+</main>
+        <footer>
+	No copyright.
+</footer>
+</body>
+</html>

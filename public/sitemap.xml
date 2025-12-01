@@ -61,5 +61,7 @@
     <loc>http://localhost:1313/notebook/philosophy/truths/</loc>
   </url><url>
     <loc>http://localhost:1313/notebook/computing/using_vim/</loc>
+  </url><url>
+    <loc>http://localhost:1313/zk/</loc>
   </url>
 </urlset>
