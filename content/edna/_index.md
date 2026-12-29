@@ -1,18 +1,27 @@
 ---
-title: "EDNA – Engineering Design Lineage CLI"
-description: "EDNA (eng-dna) tags engineering artefacts with stable DNA tokens and tracks their lineage in a local SQLite store."
+title: "EDNA – Engineering provenance for engineers and AI agents"
+description: "Discover engineering studies, trace simulation inputs and share decisions between agents through a local CLI, Python API and MCP server."
 ---
 
 ![EDNA Whiteboard Diagram](/media/edna_whiteboard_image.png)
 
 EDNA (`eng-dna`) is a lightweight CLI that gives engineers a portable, file-system-native memory of how designs, scripts, simulations, and reports evolve. It tags artefacts with stable DNA tokens, writes sidecars instead of mutating source files, and keeps lineage in a local SQLite database—no server required.
 
-**At a glance**
+## Agent discovery in EDNA 1.1
 
-- **What it is:** CLI for engineering lineage with stable DNA tokens and a local SQLite memory store.  
-- **Who it’s for:** Engineers, analysts, and simulation teams working in file/Git-centric workflows.  
-- **Why it exists:** Traditional PLM/PDM is heavy; EDNA makes lineage as simple as running a CLI in your repo.  
-- **Key capabilities:** Tag artefacts, link derivations, trace and graph lineage, export/import bundles, repair sidecars.
+Start a new agent session with the study’s project IDs, simulation history and engineering decisions. Codex, Claude Code and other MCP clients can inspect the same local study.
+
+Install from the [EDNA repository](https://github.com/JamiA97/edna) with the optional MCP extra. In an existing study directory, run
+
+```bash
+edna discover --json
+edna agent install --dry-run
+edna agent install
+```
+
+For a new directory, `edna agent init` creates the database and installs the integrations. Five skills cover discovery, onboarding, impact analysis, execution records and handovers. The generated MCP server starts read-only. Agents can call `edna_discover` to find available operations and projects.
+
+[Installation guide](https://github.com/JamiA97/edna/blob/master/docs/DISCOVERY.md) · [Five-worker study](https://github.com/JamiA97/edna/blob/master/docs/SWARM_GUIDE.md) · [Agent index](/edna/llms.txt) · [MCP manifest](https://github.com/JamiA97/edna/blob/master/server.json)
 
 ## Contents
 
