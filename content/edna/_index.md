@@ -1,17 +1,57 @@
 ---
 title: "EDNA – Engineering provenance for engineers and AI agents"
-description: "Discover engineering studies, trace simulation inputs and share decisions between agents through a local CLI, Python API and MCP server."
+description: "EDNA 1.4 checks engineering units, limits and baseline regressions. Trace simulation inputs and coordinate agents through a local CLI, Python API and MCP server."
 ---
 
 ![EDNA Whiteboard Diagram](/media/edna_whiteboard_image.png)
 
-EDNA (`eng-dna`) is a lightweight CLI that gives engineers a portable, file-system-native memory of how designs, scripts, simulations, and reports evolve. It tags artefacts with stable DNA tokens, writes sidecars instead of mutating source files, and keeps lineage in a local SQLite database—no server required.
+## EDNA 1.4 — Engineering validation
 
-## Agent discovery in EDNA 1.1
+EDNA tracks the files, calculations and decisions behind an engineering result. Version 1.4 lets engineers and AI agents check whether a completed run meets its requirements. It converts units, checks limits and tolerances, compares results with a baseline and verifies the input and output files used by the run.
 
-Start a new agent session with the study’s project IDs, simulation history and engineering decisions. Codex, Claude Code and other MCP clients can inspect the same local study.
+[PyPI package](https://pypi.org/project/eng-dna/) · [Official MCP Registry entry](https://registry.modelcontextprotocol.io/v0/servers/io.github.JamiA97%2Fedna/versions/latest) · [GitHub repository](https://github.com/JamiA97/edna)
 
-Install from the [EDNA repository](https://github.com/JamiA97/edna) with the optional MCP extra. In an existing study directory, run
+### Install and check units
+
+Use Python 3.10 or later in a virtual environment. The MCP extra includes the local agent server. Existing 1.3 studies need no migration.
+
+```bash
+python -m pip install --upgrade 'eng-dna[mcp]>=1.4.0'
+edna --version
+edna units convert --value 210 --unit kPa --to bar --json
+```
+
+The conversion returns 2.1 bar and works without a study database.
+
+### Validate a run
+
+In an existing study, replace `RUN_ID` with a run that recorded efficiency. This example requires captured inputs and outputs and an efficiency between 82% and 100%. Choose limits from your own requirements.
+
+```bash
+RULES='{"require_inputs":true,"require_outputs":true,"checks":[{"metric":"efficiency","unit":"%","min":82,"max":100}]}'
+edna validate --run RUN_ID --rules "$RULES" --json
+edna validation record --run RUN_ID --rules "$RULES" --json
+```
+
+A recorded fraction of 0.84 converts to 84%. Check `data.passed` for the overall result and `data.results` for individual findings. The second command saves the evidence for review. Use `edna validation replay REPORT_ID` to repeat the checks after files change. [Read the validation guide](https://github.com/JamiA97/edna/blob/master/USAGE.md#engineering-validation-in-14).
+
+### Engineering memory and agent coordination
+
+Workers sharing a local study can read a project briefing, look up failed attempts and inspect the work queue. Replace `PROJECT_ID` with an ID from discovery.
+
+```bash
+edna discover --json
+edna brief --project PROJECT_ID --budget 2000 --json
+edna failures --project PROJECT_ID --json
+edna swarm status --project PROJECT_ID --json
+edna task list --project PROJECT_ID --status-filter ready --json
+```
+
+Use a distinct session for each worker. Contributors can claim tasks, reserve files and calculations, renew leases and hand work to another agent. [Try the five-worker study](https://github.com/JamiA97/edna/blob/master/docs/SWARM_GUIDE.md).
+
+### Connect an agent
+
+In the study directory, preview the local integration before installing it.
 
 ```bash
 edna discover --json
@@ -27,18 +67,15 @@ For a new directory, `edna agent init` creates the database and installs the int
 
 {{< toc >}}
 
-## Why EDNA? The market gap it fills
+## Why EDNA?
 
-- PLM/PDM systems are heavy, centralised, and slow to fit quick local workflows.  
-- Most teams reconstruct history from ad-hoc folders, filenames, and chat/email trails.  
-- There’s rarely a lightweight, CLI-first way to tag artefacts with stable IDs, capture `derived_from`/`validated_by` lineage across CAD/CFD/FEA/scripts/reports, and ship that lineage with a project via Git—without a server.  
-- EDNA is a “Git-like” lineage CLI: local, SQLite-backed, scriptable, and portable via JSON export/import bundles.
+When a mesh changes, EDNA can show which simulations used the earlier file and which reports depend on those results. The CLI, Python client and MCP server read the same local SQLite database. You can exchange lineage through JSON bundles.
 
 ## How EDNA works (high level)
 
 - **DNA tokens:** Immutable IDs assigned per artefact; moving or renaming files does not change the DNA.  
 - **SQLite lineage store:** `eng_dna.db` holds artefacts, edges, tags, notes, events, and projects.  
-- **Sidecars + embedded markers:** Most formats use `filename.ext.edna` JSON sidecars (DNA, hash, type, path). Some text formats can embed metadata in comments, but sidecars keep hashes honest by default.  
+- **Sidecars** store the DNA token, hash, type and path beside each tracked file. The engineering file stays unchanged.
 - **Lineage graph:** Nodes are artefacts; edges capture relations like `derived_from`, `uses`, `validated_by`, and `supersedes`.  
 - **Events:** `created`, `derived`, `moved`, `versioned`, `sidecar_restored`, etc., log the story over time.
 
@@ -49,6 +86,7 @@ For a new directory, `edna agent init` creates the database and installs the int
 ```bash
 edna init
 edna project add demo --name "Demo Build"
+edna project add aero --name "Wing Study"
 ```
 
 **Tag files with context**
@@ -135,26 +173,14 @@ edna link cfd/mesh.jou --from cad/wing.sldprt --relation derived_from --reason "
 edna graph cad/wing.sldprt --scope full --direction LR > lineage.mmd
 ```
 
-### Pathology and recovery
+### Checking file integrity
 
 ```bash
-# Missing sidecar → automatic recreation on show/tag/rescan
-rm reports/day1.md.edna
-edna show reports/day1.md
-
-# Retagging identical content → same DNA
-edna tag reports/day1.md --tag review
-
-# Force hash overwrite when needed
-edna tag reports/day1.md --force-overwrite --description "hotfix without new version"
-
-# Work-in-progress saves keep the same DNA but log wip events
-edna tag reports/day1.md --mode wip
-
-# Corrupted sidecar is ignored and repaired
-printf '{bad json' > reports/day1.md.edna
-edna show reports/day1.md
+edna verify reports/day1.md --json
+edna impact reports/day1.md --json
 ```
+
+Review downstream impact before editing. Use the default snapshot mode for a new version or `edna tag reports/day1.md --mode wip` for a work-in-progress save that keeps its identity.
 
 ### Lineage diagram (conceptual)
 
@@ -201,14 +227,13 @@ edna rescan ./workspace
 
 ### FAQ
 
-- **Why do DNA tokens never change?** They are immutable IDs; new content creates a new DNA linked to its parent so history stays auditable.  
-- **Why is embedding metadata disabled by default?** Embedded markers would mutate files and hashes; sidecars keep content untouched until hashing can ignore embedded markers.  
-- **How does EDNA behave when files move?** On show/tag/rescan, EDNA normalises the new path, rewrites the sidecar, and logs a `moved` event without changing DNA.  
-- **How does EDNA detect versions?** A hash mismatch creates a new artefact and `derived_from` edge unless `--force-overwrite` is provided.
+- **When does a DNA token change?** A new snapshot gets its own identity and a link to its parent. Work-in-progress saves retain the existing identity.
+- **Can agents approve a result automatically?** Recording a validation report leaves a proposed note. Keep approval as a separate review decision.
+- **What moves with a lineage bundle?** Engineering records can travel with a project. Task assignments, leases and local audit history stay in the study database.
 
 ## Learn more
 
 - Source: [edna on GitHub](https://github.com/JamiA97/edna)  
-- Design notes: [`Background.md`](https://github.com/JamiA97/eng-dna/blob/main/Background.md) and [`USAGE.md`](https://github.com/JamiA97/eng-dna/blob/main/USAGE.md)
+- Design notes: [`Background.md`](https://github.com/JamiA97/edna/blob/master/Background.md) and [`USAGE.md`](https://github.com/JamiA97/edna/blob/master/USAGE.md)
 
 [Back to top](#contents)
