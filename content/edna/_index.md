@@ -1,13 +1,25 @@
 ---
 title: "EDNA – Engineering provenance for engineers and AI agents"
-description: "EDNA 1.4 checks engineering units, limits and baseline regressions. Trace simulation inputs and coordinate agents through a local CLI, Python API and MCP server."
+description: "EDNA 1.5 helps agents discover MCP tools, recover design decisions and verify calculations. Trace simulation inputs and coordinate agents through a local CLI, Python API and MCP server."
 ---
 
 ![EDNA Whiteboard Diagram](/media/edna_whiteboard_image.png)
 
-## EDNA 1.4 — Engineering validation
+## EDNA 1.5 — Agent discovery
 
-EDNA tracks the files, calculations and decisions behind an engineering result. Version 1.4 lets engineers and AI agents check whether a completed run meets its requirements. It converts units, checks limits and tolerances, compares results with a baseline and verifies the input and output files used by the run.
+Start a read-only MCP session and call `edna_discover` with `{}`. Choose a project from `data.workspace.projects`. The response groups the tools available to this session by engineering question. All 41 read-only tools include example inputs.
+
+| Question | MCP tools |
+| --- | --- |
+| What did the last worker leave me? | `edna_brief`, `edna_handover`, `edna_task_list` |
+| Which run did we select? | `edna_decisions`, `edna_run_show` |
+| Does the evidence still hold? | `edna_verify`, `edna_validation_list`, `edna_validation_replay` |
+
+For 1.5, [install from the repository](https://github.com/JamiA97/edna#install-from-this-repository) and [configure your MCP host](https://github.com/JamiA97/edna/blob/master/docs/MCP.md). Check the version returned by discovery when using [Glama](https://glama.ai/mcp/servers/JamiA97/edna) or a package registry. Those releases update separately.
+
+### Engineering validation
+
+EDNA tracks the files, calculations and decisions behind an engineering result. EDNA lets engineers and AI agents check whether a completed run meets its requirements. It converts units, checks limits and tolerances, compares results with a baseline and verifies the input and output files used by the run.
 
 [PyPI package](https://pypi.org/project/eng-dna/) · [Official MCP Registry entry](https://registry.modelcontextprotocol.io/v0/servers/io.github.JamiA97%2Fedna/versions/latest) · [GitHub repository](https://github.com/JamiA97/edna)
 
